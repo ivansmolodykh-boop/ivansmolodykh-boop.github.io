@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои Финансы | Школьный учет</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --success: #00b894;
+            --danger: #ff7675;
+            --background: #f5f6fa;
+            --text: #2d3436;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #636e72;
+        }
+
+        /* Карточки статистики */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: #636e72;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .balance .value { color: var(--primary); }
+        .income .value { color: var(--success); }
+        .expense .value { color: var(--danger); }
+
+        /* Основная сетка */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel h2 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Форма */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #636e72;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dfe6e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: opacity 0.2s;
+            width: 100%;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-add-income { background-color: var(--success); }
+        .btn-add-expense { background-color: var(--danger); }
+
+        /* Список операций */
+        .transaction-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f1f2f6;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .transaction-desc {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .transaction-date {
+            font-size: 0.8rem;
+            color: #b2bec3;
+            margin-top: 2px;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .amount-income { color: var(--success); }
+        .amount-expense { color: var(--danger); }
+
+        .delete-btn {
+            background: none;
+            color: #b2bec3;
+            width: auto;
+            padding: 5px;
+            font-size: 1.2rem;
+            margin-left: 10px;
+        }
+
+        .delete-btn:hover {
+            color: var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #b2bec3;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        /* Советы */
+        .tips-panel {
+            grid-column: 1 / -1; /* На всю ширину */
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .tips-panel h2 {
+            color: white;
+        }
+
+        .tips-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .tip-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+
+        .tip-card h4 {
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .tip-card p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Стилизация скроллбара */
+        .transaction-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .transaction-list::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .transaction-list::-webkit-scrollbar-thumb {
+            background: #ccc; 
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>💰 Мои Финансы</h1>
+        <p>Простой учет карманных денег для школьников</p>
+    </header>
+
+    <!-- Блок статистики -->
+    <section class="stats-grid">
+        <div class="stat-card balance">
+            <h3>Текущий баланс</h3>
+            <div class="value" id="total-balance">0 ₽</div>
+        </div>
+        <div class="stat-card income">
+            <h3>Доходы</h3>
+            <div class="value" id="total-income">0 ₽</div>
+        </div>
+        <div class="stat-card expense">
+            <h3>Расходы</h3>
+            <div class="value" id="total-expense">0 ₽</div>
+        </div>
+    </section>
+
+    <div class="main-grid">
+        <!-- Панель добавления -->
+        <section class="panel">
+            <h2>➕ Новая операция</h2>
+            <form id="transaction-form">
+                <div class="form-group">
+                    <label for="desc">На что потратил / откуда пришло?</label>
+                    <input type="text" id="desc" placeholder="Например: Обед в столовой" required>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Сумма (₽)</label>
+                    <input type="number" id="amount" placeholder="100" min="1" step="0.01" required>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn-add-expense" onclick="addTransaction('expense')">Трата</button>
+                    <button type="button" class="btn-add-income" onclick="addTransaction('income')">Доход</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Панель истории -->
+        <section class="panel">
+            <h2>📜 История</h2>
+            <ul class="transaction-list" id="transaction-list">
+                <!-- Сюда будут добавляться записи -->
+                <li class="empty-state">Пока нет операций. Добавьте первую!</li>
+            </ul>
+        </section>
+
+        <!-- Блок советов -->
+        <section class="panel tips-panel">
+            <h2>💡 Советы по финансам</h2>
+            <div class="tips-list">
+                <div class="tip-card">
+                    <h4>Правило 50/30/20</h4>
+                    <p>50% — на нужное, 30% — на желания, 20% — в копилку. Попробуй!</p>
+                </div>
+                <div class="tip-card">
+                    <h4>Веди учет</h4>
+                    <p>Записывай каждую трату, даже самую маленькую. Это поможет понять, куда уходят деньги.</p>
+                </div>
+                <div class="tip-card">
+                    <h4>Копи на цель</h4>
+                    <p>Хочешь новый телефон или игру? Определи сумму и откладывай понемногу каждую неделю.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    // Инициализация данных из LocalStorage
+    let transactions = JSON.parse(localStorage.getItem('schoolFinanceTransactions')) || [];
+
+    // Элементы DOM
+    const listEl = document.getElementById('transaction-list');
+    const balanceEl = document.getElementById('total-balance');
+    const incomeEl = document.getElementById('total-income');
+    const expenseEl = document.getElementById('total-expense');
+    const descInput = document.getElementById('desc');
+    const amountInput = document.getElementById('amount');
+
+    // Функция обновления интерфейса
+    function updateUI() {
+        // Очистка списка
+        listEl.innerHTML = '';
+
+        // Расчет итогов
+        let totalIncome = 0;
+        let totalExpense = 0;
+
+        if (transactions.length === 0) {
+            listEl.innerHTML = '<li class="empty-state">Пока нет операций. Добавьте первую!</li>';
+        } else {
+            // Проходимся по транзакциям (с конца, чтобы новые были сверху)
+            transactions.slice().reverse().forEach((t, index) => {
+                const originalIndex = transactions.length - 1 - index;
+                
+                if (t.type === 'income') {
+                    totalIncome += t.amount;
+                } else {
+                    totalExpense += t.amount;
+                }
+
+                // Создание элемента списка
+                const li = document.createElement('li');
+                li.className = 'transaction-item';
+                
+                const sign = t.type === 'income' ? '+' : '-';
+                const colorClass = t.type === 'income' ? 'amount-income' : 'amount-expense';
+                
+                // Форматирование даты
+                const date = new Date(t.date).toLocaleDateString('ru-RU', {
+                    day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+                });
+
+                li.innerHTML = `
+                    <div class="transaction-info">
+                        <span class="transaction-desc">${t.desc}</span>
+                        <span class="transaction-date">${date}</span>
+                    </div>
+                    <div style="display:flex; align-items:center;">
+                        <span class="transaction-amount ${colorClass}">${sign}${t.amount} ₽</span>
+                        <button class="delete-btn" onclick="deleteTransaction(${originalIndex})">×</button>
+                    </div>
+                `;
+                listEl.appendChild(li);
+            });
+        }
+
+        // Обновление цифр на карточках
+        const balance = totalIncome - totalExpense;
+        balanceEl.textContent = `${balance} ₽`;
+        incomeEl.textContent = `${totalIncome} ₽`;
+        expenseEl.textContent = `${totalExpense} ₽`;
+
+        // Меняем цвет баланса, если он отрицательный
+        if (balance < 0) {
+            balanceEl.style.color = 'var(--danger)';
+        } else {
+            balanceEl.style.color = 'var(--primary)';
+        }
+
+        // Сохранение в LocalStorage
+        localStorage.setItem('schoolFinanceTransactions', JSON.stringify(transactions));
+    }
+
+    // Функция добавления транзакции
+    function addTransaction(type) {
+        const desc = descInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+
+        if (!desc) {
+            alert('Пожалуйста, напишите описание операции.');
+            return;
+        }
+        if (isNaN(amount) || amount <= 0) {
+            alert('Пожалуйста, введите корректную сумму больше нуля.');
+            return;
+        }
+
+        const newTransaction = {
+            id: Date.now(),
+            desc: desc,
+            amount: amount,
+            type: type, // 'income' или 'expense'
+            date: new Date().toISOString()
+        };
+
+        transactions.push(newTransaction);
+        
+        // Очистка полей
+        descInput.value = '';
+        amountInput.value = '';
+        
+        updateUI();
+    }
+
+    // Функция удаления транзакции
+    function deleteTransaction(index) {
+        if(confirm('Удалить эту запись?')) {
+            transactions.splice(index, 1);
+            updateUI();
+        }
+    }
+
+    // Инициализация при загрузке
+    updateUI();
+</script>
+
+</body>
+</html>
